@@ -1,0 +1,418 @@
+/* Sun and sea, light. Pages are warm sand; diagrams sit in shallow water; the cover is a sunset. */
+:root {
+  --sand: #F6ECD8;
+  --sand-2: #E6D3AF;
+  --foam: #D3ECE7;
+  --foam-2: #B5DDD6;
+  --lagoon: #24857F;
+  --sea: #0F5A62;
+  --coral: #EE6A4E;
+  --coral-deep: #B4432C;
+  --sunset: #F4A03A;
+  --sun: #FFD27A;
+  --ink: #14292D;
+  --ink-soft: #4A5D60;
+  --mountain: #2B4CC4;
+  --paper-white: #FFFBF2;
+
+  --display: "Karantina", "IBM Plex Sans Hebrew", sans-serif;
+  --text: "IBM Plex Sans Hebrew", system-ui, sans-serif;
+
+  --fs-body: 1.125rem;     /* 18px */
+  --fs-small: .95rem;
+  --fs-h2: 2.75rem;
+  --fs-h1: 4rem;
+  --radius: 18px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--sand);
+}
+img, svg { display: block; max-inline-size: 100%; }
+button { font: inherit; color: inherit; }
+a { color: var(--sea); }
+:focus-visible { outline: 3px solid var(--sunset); outline-offset: 3px; }
+.skip { position: absolute; inset-inline-start: -999px; }
+.skip:focus { inset-inline-start: 1rem; inset-block-start: 1rem; z-index: 10; background: var(--paper-white); padding: .5rem 1rem; }
+bdi[dir="ltr"] { unicode-bidi: isolate; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0; }
+
+/* ---------------------------------------------------------------- diagrams */
+.dia { inline-size: 100%; block-size: auto; }
+.dia .pw { fill: var(--paper-white); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.dia .pc { fill: var(--coral); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.dia .edge { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.dia .shade { fill: var(--ink); stroke: none; }
+.dia .crease { stroke: var(--ink); stroke-opacity: .35; stroke-width: 1.2; }
+.dia .valley { stroke: var(--ink); stroke-width: 2.6; stroke-dasharray: 10 7; stroke-linecap: round; }
+.dia .mountain { stroke: var(--mountain); stroke-width: 3; stroke-dasharray: 18 7 0.1 7; stroke-linecap: round; }
+.dia .label { font: 700 22px var(--text); text-anchor: middle; dominant-baseline: middle; }
+.dia .note { font: 500 19px var(--text); fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+.dia .label.valley-t { fill: var(--ink); }
+.dia .label.mountain-t { fill: var(--mountain); }
+.dia .arrow { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.dia .arrowhead { fill: var(--ink); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.dia .arrowhead.hollow { fill: var(--paper-white); }
+.dia .dot { fill: var(--ink); }
+.dia .eye { fill: var(--ink); }
+.dia .dot.hollow { fill: var(--paper-white); stroke: var(--ink); stroke-width: 2.5; }
+.dia .ghost { fill: var(--paper-white); fill-opacity: .6; stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.5; stroke-dasharray: 3 4; }
+.dia .area { fill: var(--sun); fill-opacity: .72; stroke: none; }
+.dia .fade0 { stop-color: var(--foam); stop-opacity: 0; }
+.dia .fade1 { stop-color: var(--foam); }
+.dia .hl { stroke: var(--sunset); stroke-width: 7; stroke-linecap: round; }
+.dia .cut { stroke: var(--coral-deep); stroke-width: 4; stroke-dasharray: 2 6; stroke-linecap: round; }
+
+/* ---------------------------------------------------------------- model page */
+body.model {
+  min-block-size: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+}
+.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .6rem 1rem 0;
+}
+.bar .back { color: var(--ink); text-decoration: none; padding: .5rem .25rem; font-weight: 600; }
+/* "→" is not mirrored by bidi, so it points right: back toward the start in Hebrew */
+.bar .back::before { content: "→"; margin-inline-end: .4rem; display: inline-block; }
+.where { margin: 0; color: var(--ink-soft); font-size: var(--fs-small); }
+
+.progress { display: flex; gap: 4px; padding: .4rem 1rem .6rem; }
+.progress .seg {
+  flex: 1; block-size: 14px; border: 0; padding: 0; cursor: pointer;
+  background: transparent; position: relative;
+}
+.progress .seg::after {
+  content: ""; position: absolute; inset-inline: 0; inset-block: 5px; border-radius: 2px;
+  background: var(--sand-2);
+}
+.progress .seg.past::after { background: var(--lagoon); }
+.progress .seg.now::after { background: var(--sunset); inset-block: 3px; }
+
+main#steps { display: grid; align-content: start; }
+.step { display: grid; grid-template-rows: auto 1fr; align-content: start; }
+.step[hidden] { display: none; }
+.stage {
+  margin-inline: 1rem;
+  background: var(--foam);
+  border-radius: var(--radius);
+  display: grid; place-items: center;
+  padding: .25rem;
+}
+.stage .dia { max-block-size: min(40dvh, 520px); inline-size: auto; aspect-ratio: 1; max-inline-size: 100%; }
+.sheet { padding: 1rem 1.25rem 1.5rem; }
+.sheet .head { display: flex; align-items: baseline; gap: .7rem; margin-block-end: .35rem; }
+.sheet .num {
+  /* the text font: in Karantina an 8 looks like a solid block */
+  margin: 0; font-family: var(--text); font-weight: 600; font-size: 2.1rem; line-height: .9;
+  color: var(--coral);
+}
+.sheet h1 { font-size: var(--fs-h1); margin-block-end: .35rem; }
+.sheet h2 { font-size: var(--fs-h2); }
+.sheet p { margin: 0; max-inline-size: 36em; }
+.sheet p + p { margin-block-start: .6rem; }
+.sheet .hint { color: var(--ink-soft); font-size: var(--fs-small); }
+
+.facts { list-style: none; margin: 1rem 0 0; padding: 0; }
+.facts li { padding-block: .45rem; border-block-start: 1px solid var(--sand-2); }
+.facts li:last-child { border-block-end: 1px solid var(--sand-2); }
+.facts b { font-weight: 600; }
+
+.later {
+  margin-block-start: 1rem; padding: .75rem 1rem; border-radius: 12px;
+  background: color-mix(in srgb, var(--foam) 60%, var(--sand));
+  font-size: var(--fs-small);
+}
+.later b { font-weight: 600; }
+
+.checkpoint {
+  margin: 1rem 0 0; display: grid; grid-template-columns: 92px 1fr; gap: .85rem; align-items: center;
+  padding-block-start: .85rem; border-block-start: 1px solid var(--sand-2);
+}
+.checkpoint .dia { background: var(--foam); border-radius: 12px; }
+.checkpoint figcaption { font-size: var(--fs-small); }
+
+/* pictures of the moment in the middle of a fold */
+.midway { margin-block-start: 1rem; padding-block-start: .85rem; border-block-start: 1px solid var(--sand-2); display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; max-inline-size: 30rem; }
+.midway.n1 { align-items: center; }
+.midway.n1 figure { display: contents; }
+.midway figure { margin: 0; }
+.midway .dia { background: var(--foam); border-radius: 12px; }
+.midway figcaption { font-size: var(--fs-small); margin-block-start: .35rem; }
+
+.mistake { margin-block-start: 1rem; border-block-start: 1px solid var(--sand-2); padding-block-start: .35rem; }
+.mistake summary { cursor: pointer; font-weight: 600; color: var(--coral-deep); padding-block: .5rem; }
+.mistake p { margin: .25rem 0 .75rem; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.compare figure { margin: 0; text-align: center; }
+.compare .dia { background: var(--foam); border-radius: 12px; }
+.compare figcaption { font-weight: 600; margin-block-start: .25rem; }
+.compare .wrong figcaption { color: var(--coral-deep); }
+.compare .right figcaption { color: var(--lagoon); }
+
+.done-btn {
+  margin-block-start: 1.25rem; inline-size: 100%; min-block-size: 3.25rem;
+  border: 0; border-radius: 999px; background: var(--sea); color: var(--paper-white);
+  font-weight: 600; cursor: pointer;
+}
+.done-btn[aria-pressed="true"] { background: var(--lagoon); }
+.done-msg { margin-block-start: .5rem; }
+
+.pager {
+  position: sticky; inset-block-end: 0;
+  display: grid; grid-template-columns: 1fr 1.6fr; gap: .75rem;
+  padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom));
+  background: var(--sand);
+  border-block-start: 1px solid var(--sand-2);
+}
+.pager button { min-block-size: 3.4rem; border-radius: 999px; font-weight: 600; cursor: pointer; }
+.pager .prev { background: transparent; border: 2px solid var(--ink); color: var(--ink); }
+.pager .onward { display: flex; align-items: center; justify-content: center; min-block-size: 3.4rem; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.pager .onward[hidden] { display: none; }
+.pager .next { background: var(--coral); border: 2px solid var(--coral); color: var(--ink); }
+.pager button:disabled { opacity: .35; cursor: default; }
+/* arrows point in reading direction: next goes left in Hebrew */
+.pager .next::after { content: "←"; margin-inline-start: .5rem; }
+.pager .prev::before { content: "→"; margin-inline-end: .5rem; }
+
+.greeting { border: 0; border-radius: var(--radius); background: var(--paper-white); color: var(--ink); max-inline-size: 30rem; padding: 1.5rem; }
+.greeting::backdrop { background: rgb(15 90 98 / .55); }
+
+@media (min-width: 900px) {
+  main#steps { max-inline-size: 1200px; margin-inline: auto; inline-size: 100%; }
+  .step { grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr; align-items: center; gap: 1rem; padding: 1rem; }
+  .stage { align-self: start; }                    /* beside a long text the picture stays at the top */
+  .stage .dia { max-block-size: 68dvh; }
+  .dia .real { transform-box: fill-box; transform-origin: 100% 50%; transform: scale(.45); }    /* about life-size here too */
+  .pager { max-inline-size: 560px; margin-inline: auto; inline-size: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step:not([hidden]) .stage .dia { animation: settle .35s ease-out; }
+  @keyframes settle { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+}
+
+/* ---------------------------------------------------------------- home: beach cover */
+.cover { position: relative; color: var(--ink); block-size: clamp(460px, 72vh, 680px); overflow: hidden; }
+.cover .photo, .cover .photo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.cover .photo img { object-fit: cover; object-position: center 60%; }
+/* readability: soft sand veil behind the title, and a blend into the page at the bottom */
+.cover::before, .cover::after { content: ""; position: absolute; inset-inline: 0; pointer-events: none; }
+.cover::before { inset-block-start: 0; block-size: 62%; background: linear-gradient(to bottom, rgb(246 236 216 / .82), rgb(246 236 216 / .45) 60%, rgb(246 236 216 / 0)); }
+.cover::after { inset-block-end: 0; block-size: 18%; background: linear-gradient(to bottom, rgb(246 236 216 / 0), var(--sand)); }
+.cover-text {
+  position: relative; z-index: 1;
+  padding: 2.5rem 1.25rem 0; max-inline-size: 44rem; margin-inline: auto;
+}
+.cover h1 { font-size: clamp(3.75rem, 15vw, 7rem); line-height: .9; margin-block-end: .6rem; }
+.cover .sub { font-size: 1.2rem; max-inline-size: 22em; margin: 0; font-weight: 600; }
+.cover .for { font-family: var(--display); font-size: 2.25rem; margin: .75rem 0 0; }
+
+.toc { max-inline-size: 40rem; margin-inline: auto; padding: 1.5rem 1.25rem 1rem; }
+.toc .how { margin: 0 0 1.5rem; color: var(--ink-soft); max-inline-size: 34em; }
+.toc .start {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 1.1rem; margin-block-end: 2rem; border-radius: var(--radius);
+  background: var(--paper-white); border: 2px solid var(--ink); color: var(--ink); text-decoration: none;
+}
+.toc .start:hover { background: var(--foam); }
+.toc .start .txt { flex: 1; display: grid; gap: .15rem; }
+.toc .start .h { font-weight: 600; font-size: 1.25rem; }
+.toc .start .s { color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.45; }
+.toc .start .go {
+  flex: none; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--coral); color: var(--ink);
+}
+.toc .start .go svg { display: block; }
+/* the levels: the page walks from the beach into the sea, and every level is deeper water */
+.wave { display: block; inline-size: 100%; block-size: clamp(28px, 6vw, 56px); max-inline-size: none; margin-block-end: -1px; }
+.lvl { --on: var(--ink); --soft: #33494D; --mark: var(--coral); background: var(--above); color: var(--on); }
+.l1 { --above: var(--sand); --water: var(--foam); }
+.l2 { --above: var(--foam); --water: var(--foam-2); }
+.l3 { --above: var(--foam-2); --water: #1E7771; }
+.l4 { --above: #1E7771; --water: var(--sea); }
+.l3, .l4 { --on: var(--paper-white); --soft: #D8EDE8; --mark: var(--sun); }
+.lvl .in { background: var(--water); padding: .5rem 1.25rem 3rem; }
+.lvl h2, .lvl ol { max-inline-size: 50rem; margin-inline: auto; }
+.lvl h2 { font-size: 3.25rem; display: flex; align-items: baseline; gap: .7rem; margin-block-end: .75rem; }
+.lvl .ln { color: var(--mark); }
+.lvl ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.75rem 1.25rem; }
+.lvl li a, .lvl li.soon { position: relative; block-size: 100%; display: grid; align-content: end; justify-items: center; text-align: center; color: inherit; text-decoration: none; }
+.lvl .pic { inline-size: 100%; max-inline-size: 11.5rem; }
+.lvl .pic .dia { transition: transform .25s ease-out; }
+.lvl li a:hover .dia, .lvl li a:focus-visible .dia { transform: translateY(-6px) rotate(-1.5deg); }
+.lvl .t { font-family: var(--display); font-weight: 700; font-size: 2.1rem; line-height: 1; margin-block-start: .6rem; }
+.lvl .t .he { display: block; font-family: var(--text); font-size: .95rem; font-weight: 400; line-height: 1.3; color: var(--soft); }
+.lvl .d { color: var(--soft); font-size: var(--fs-small); }
+.lvl li.soon { opacity: .6; }
+/* under the time, in the middle: the same place for a wide drawing and for a narrow one */
+.lvl li a.is-done::after {
+  content: "קיפלת ✓"; position: absolute; inset-block-start: calc(100% + .3rem); inset-inline: 0; margin-inline: auto; inline-size: max-content;
+  padding: 0 .75rem; border-radius: 999px; background: var(--sun); color: var(--ink); font-size: var(--fs-small); line-height: 1.7; font-weight: 600;
+}
+/* on a phone the two columns float at different heights, and a last one that is alone gets the whole row */
+@media (max-width: 599px) {
+  .lvl ol { padding-block-end: 1.75rem; }
+  .lvl li:nth-child(even) { translate: 0 1.75rem; }
+  .lvl li:last-child:nth-child(odd) { grid-column: 1 / -1; margin-block-start: 2rem; }
+  .lvl li:last-child:nth-child(odd) .pic { max-inline-size: 14rem; }
+}
+@media (min-width: 600px) { .lvl ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2rem; } }
+@media (min-width: 900px) { .lvl.l2 ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.bed { background: var(--sea); }
+.bed + .install, .bed ~ .sign { padding-block-start: 1.5rem; }
+
+.install { max-inline-size: 40rem; margin: 0 auto; padding: 0 1.25rem 1rem; }
+.install h2 { font-size: var(--fs-h2); margin-block-end: .4rem; }
+.install p { margin: 0 0 .9rem; max-inline-size: 34em; }
+.install .btn { inline-size: 100%; cursor: pointer; font: inherit; font-weight: 600; }
+.install .ios, .install .other { color: var(--ink-soft); }
+
+.sign { text-align: center; padding: 2rem 1rem 3rem; color: var(--ink-soft); font-size: var(--fs-small); }
+.sign p { margin: 0; }
+.sign a { display: inline-block; padding: .75rem 1rem; color: inherit; }
+
+/* ---------------------------------------------------------------- tips page */
+.btn {
+  display: flex; align-items: center; justify-content: center; min-block-size: 3.4rem; padding-inline: 1.25rem;
+  border-radius: 999px; border: 2px solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 600;
+}
+.btn.primary { background: var(--coral); border-color: var(--coral); }
+.btn.primary::after { content: "←"; margin-inline-start: .5rem; }
+.bar.sticky { position: sticky; inset-block-start: 0; z-index: 5; background: var(--sand); padding-block-end: .5rem; }
+.tips { --col: 40rem; }
+.tips .in { display: flow-root; max-inline-size: calc(var(--col) + 2.5rem); margin-inline: auto; padding-inline: 1.25rem; }
+.tips h1 { font-size: var(--fs-h1); margin: .5rem 0 .75rem; }
+.tips h2 { font-size: 3rem; margin: 2.5rem 0 .6rem; }
+.tips h3 { margin: 2.25rem 0 .4rem; font-family: var(--display); font-weight: 700; font-size: 1.9rem; line-height: 1.1; color: var(--sea); }
+.tips h2 bdi[lang], .tips h3 bdi { font-family: var(--text); font-weight: 400; font-size: 1rem; line-height: 1.5; color: var(--ink-soft); white-space: nowrap; }
+.tips h2 bdi[lang], .tips .in > h3 bdi { display: block; text-align: right; }
+.tips .in > p { margin: 0 0 1rem; }
+.tips [id] { scroll-margin-block-start: 3.5rem; }
+.tips .water { background: var(--sand); }
+.tips .water > :not(.wave) { background: var(--foam); }
+.tips .water > .in:last-child { padding-block-end: 2rem; }
+.tips .beach { background: var(--foam); }
+.tips .beach > .in { background: var(--sand); max-inline-size: none; padding-block-end: 2.5rem; padding-inline: max(1.25rem, calc((100% - var(--col)) / 2)); }
+.tips .water > .in { max-inline-size: none; padding-inline: max(1.25rem, calc((100% - var(--col)) / 2)); }
+.wave + .in > h2:first-child, .wave + .in > div:first-child > h2 { margin-block-start: .75rem; }
+
+/* what is on the page */
+.parts { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem .75rem; }
+.parts a { display: grid; justify-items: center; gap: .4rem; color: var(--ink); text-decoration: none; text-align: center; font-family: var(--display); font-weight: 700; font-size: 1.55rem; line-height: 1; }
+.parts span { inline-size: 100%; max-inline-size: 7.5rem; padding: .5rem; border-radius: var(--radius); background: var(--foam); transition: background .2s; }
+.parts a:hover span { background: var(--foam-2); }
+@media (min-width: 600px) { .parts { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* small drawings: the lines keep the width of a pen */
+:is(.parts, .words, .pair) .dia * { vector-effect: non-scaling-stroke; }
+:is(.parts, .words, .pair) .dia :is(.pw, .pc, .edge) { stroke-width: 1.5; }
+:is(.parts, .words, .pair) .dia :is(.valley, .mountain, .arrow) { stroke-width: 1.8; }
+:is(.parts, .words, .pair) .dia .valley { stroke-dasharray: 5 4; }
+:is(.parts, .words, .pair) .dia .mountain { stroke-dasharray: 9 4 .1 4; }
+:is(.parts, .words, .pair) .dia .ghost { stroke-width: 1; }
+:is(.parts, .words, .pair) .dia .arrowhead { stroke-width: 3; }
+:is(.parts, .words, .pair) .dia .hl { stroke-width: 4; }
+:is(.parts, .words) .dia .dot { r: 15px; stroke-width: 1.8; }
+.pair .dia .dot { r: 11px; stroke-width: 1.6; }
+.parts .dia .cut { stroke-width: 2.5; stroke-dasharray: 1 4; }
+.parts .dia .label { font-size: 190px; }
+
+.words { list-style: none; margin: 0; padding: 0; }
+.words li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: center; padding-block: .6rem; }
+.words li + li { border-block-start: 1px solid var(--sand-2); }
+.words .dia { background: var(--foam); border-radius: 16px; padding: .35rem; }
+.words p { margin: 0; line-height: 1.5; }
+.term { display: block; font-family: var(--display); font-weight: 700; font-size: 1.9rem; line-height: 1.1; color: var(--sea); }
+
+/* a card is a sheet of paper with one corner folded over: white in front, coral behind, as in the drawings */
+.card { --fold: 34px; position: relative; list-style: none; padding: .75rem .75rem 1.9rem; border-radius: var(--radius); background: var(--paper-white); }
+.card::after {
+  content: ""; position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: var(--fold); block-size: var(--fold); border-start-start-radius: 9px;
+  background: linear-gradient(to top right, var(--under, var(--foam)) 50%, var(--coral) 50%);
+}
+.beach .card { --under: var(--sand); }
+.card .figs { background: var(--foam); border-radius: 12px; padding: .25rem; display: grid; justify-items: center; }
+.card .figs > .dia { max-inline-size: 13rem; }
+.card h3 { font-size: 2.2rem; margin: .8rem .4rem 0; color: var(--sea); }
+.card p { margin: .35rem .4rem 0; }
+.card .of { display: block; margin: .6rem .4rem -.6rem; color: var(--ink-soft); font-size: var(--fs-small); }
+.pair { display: flex; align-items: center; gap: .25rem; inline-size: 100%; }
+.pair .dia { flex: 1; min-inline-size: 0; }
+.pair .then { flex: none; font-size: 1.3rem; }
+.same { margin-block: 1.5rem 0; padding: .75rem; display: grid; justify-items: center; background: var(--paper-white); border-radius: 18px; }
+.same .views { max-inline-size: 22rem; }
+.same > .dia { max-inline-size: 12rem; }
+.same p { margin: .25rem .4rem 0; }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; inline-size: 100%; }
+.views .view { display: grid; text-align: center; }
+.views .cap { padding-block-end: .35rem; font-size: var(--fs-small); }
+
+/* on a phone the signs are a pack of cards that slides sideways, on a wide screen they lie side by side */
+.deck { margin: 0; padding: .5rem 1.25rem .75rem; display: flex; align-items: flex-start; gap: .85rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; scrollbar-width: none; }
+.deck::-webkit-scrollbar { display: none; }
+.deck .card { flex: 0 0 min(84%, 21rem); scroll-snap-align: start; }
+.turns { margin: 0; padding: 0 1.25rem .5rem; display: flex; align-items: center; justify-content: center; gap: 1rem; color: var(--ink); font-size: var(--fs-small); }
+.turns[hidden] { display: none; }
+.turns button { inline-size: 3rem; block-size: 3rem; border: 2px solid var(--ink); border-radius: 50%; background: none; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.turns button:disabled { opacity: .3; cursor: default; }
+.tips .note { margin-block: .75rem 0; font-size: var(--fs-small); }
+
+.howto { margin: 1rem 0 1.25rem; padding: 0; display: grid; gap: 1.1rem; counter-reset: h; }
+.howto .card { counter-increment: h; }
+.howto .card::before {
+  content: counter(h); position: absolute; z-index: 1; inset-block-start: -.35rem; inset-inline-start: -.35rem; inline-size: 2.6rem; block-size: 2.6rem;
+  display: grid; place-items: center; border-radius: 50%; background: var(--sun); border: 2px solid var(--ink); font-weight: 600; font-size: 1.25rem; line-height: 1;
+}
+.know { list-style: none; margin: 0; padding: 0; }
+.know li { padding-block: .7rem; border-block-start: 1px solid var(--sand-2); }
+.asks details { border-block-start: 1px solid var(--sand-2); }
+.asks details:last-child { border-block-end: 1px solid var(--sand-2); }
+.asks summary { padding-block: .8rem; font-weight: 600; cursor: pointer; color: var(--coral-deep); }
+.asks p { margin: 0 0 1rem; }
+
+/* the end: the guide's sailboat leaves the shore */
+.sail { position: relative; background: var(--sand); padding-block-start: 4.5rem; }
+.sail .boat { position: absolute; inset-block-start: .5rem; inset-inline-start: 16%; inline-size: 6.5rem; rotate: -4deg; }
+.sail .wave { position: relative; }
+.sail .in { background: var(--sea); max-inline-size: none; padding: 1rem max(1.25rem, calc((100% - var(--col)) / 2)) 3rem; color: var(--paper-white); }
+.sail .last { font-family: var(--display); font-weight: 700; font-size: 2.6rem; line-height: 1.05; margin: 0 0 1.75rem; }
+.end { display: grid; gap: .75rem; }
+.sail .btn:not(.primary) { color: var(--paper-white); border-color: var(--paper-white); }
+
+@media (min-width: 800px) {
+  .tips .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-inline: calc((var(--col) - min(62rem, 100vw - 4rem)) / 2); }
+  .deck { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; overflow: visible; max-inline-size: none; padding-inline: max(2rem, calc((100% - 62rem) / 2)); }
+  .turns { display: none; }
+  .words { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+  .words li:nth-child(2) { border: 0; }
+  .end { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------------------------------------------------------------- print */
+@media print {
+  @page { margin: 12mm; }
+  body, body.model { background: #fff; display: block; color: #000; }
+  .bar, .progress, .pager, .skip, .greeting, .done-btn, .done-msg { display: none !important; }
+  main#steps { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .step, .step[hidden] { display: block !important; break-inside: avoid; border: 1px solid #999; padding: 3mm; }
+  .step.intro { grid-column: 1 / -1; }
+  .stage { background: #fff; margin: 0; padding: 0; }
+  .stage .dia { max-block-size: 70mm; margin-inline: auto; }
+  .sheet { padding: 2mm 0 0; }
+  .sheet .num, .sheet h2 { font-size: 1.6rem; color: #000; }
+  .sheet .num { font-size: 1.25rem; }
+  .sheet p { font-size: 11pt; }
+  .checkpoint .dia, .compare .dia, .midway .dia { background: #fff; border: 1px solid #ccc; }
+}
+
+/* a Hebrew name under a title kept in English */
+h1 .he { display: block; font-size: .45em; color: var(--ink-soft); margin-block-start: .15em; }
