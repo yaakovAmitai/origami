@@ -48,6 +48,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; m
 .dia { inline-size: 100%; block-size: auto; }
 .dia .pw { fill: var(--paper-white); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
 .dia .pc { fill: var(--coral); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.dia .pc.yellow { fill: var(--sun); }
+.dia .pw.yellow { fill: #FFECC2; }
 .dia .edge { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 .dia .shade { fill: var(--ink); stroke: none; }
 .dia .crease { stroke: var(--ink); stroke-opacity: .35; stroke-width: 1.2; }
@@ -352,6 +354,17 @@ main#steps { display: grid; align-content: start; }
 .same .views { max-inline-size: 22rem; }
 .same > .dia { max-inline-size: 12rem; }
 .same p { margin: .25rem .4rem 0; }
+/* a fold as a moving picture, with a button and a slider */
+.film { margin: 1rem 0 1.25rem; padding: .75rem; display: grid; justify-items: center; background: var(--paper-white); border-radius: 18px; }
+.film .dia { max-inline-size: 15rem; }
+.film figcaption { min-block-size: 3.2em; max-inline-size: 24rem; text-align: center; }
+.film .reel { inline-size: 100%; max-inline-size: 22rem; display: flex; align-items: center; gap: .9rem; }
+.film .reel[hidden] { display: none; }
+.film button { flex: none; inline-size: 3rem; block-size: 3rem; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--sea); cursor: pointer; }
+.film button svg { inline-size: 1.4rem; fill: var(--paper-white); }
+.film .stop, .film.runs .go { display: none; }
+.film.runs .stop { display: inline; }
+.film input { flex: 1; min-inline-size: 0; block-size: 2.75rem; margin: 0; accent-color: var(--sea); cursor: pointer; }
 .views { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; inline-size: 100%; }
 .views .view { display: grid; text-align: center; }
 .views .cap { padding-block-end: .35rem; font-size: var(--fs-small); }
@@ -401,7 +414,7 @@ main#steps { display: grid; align-content: start; }
 @media print {
   @page { margin: 12mm; }
   body, body.model { background: #fff; display: block; color: #000; }
-  .bar, .progress, .pager, .skip, .greeting, .done-btn, .done-msg { display: none !important; }
+  .bar, .progress, .pager, .skip, .greeting, .done-btn, .done-msg, .film { display: none !important; }
   main#steps { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
   .step, .step[hidden] { display: block !important; break-inside: avoid; border: 1px solid #999; padding: 3mm; }
   .step.intro { grid-column: 1 / -1; }

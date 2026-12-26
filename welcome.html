@@ -40,6 +40,16 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .ready .enter, .ready .keep { opacity: 1; transform: none; visibility: visible; }
 .cover { position: absolute; inset: 0; background: var(--sand); opacity: 0; pointer-events: none; transition: opacity .45s; }
 .gone .cover { opacity: 1; }
+/* the present: the button turns into a paper box, its lid jumps off, and the sand of the next page pours out of it */
+.gift { position: absolute; inset-inline: 0; inset-block-end: calc(56px + var(--below)); margin-inline: auto; inline-size: min(50vw, 210px); overflow: visible; visibility: hidden; pointer-events: none; }
+.gift .lid { transform-box: fill-box; transform-origin: 100% 100%; }
+.opening .enter, .opening .keep, .opening .skip { opacity: 0; transition: opacity .15s; }
+.opening .gift { visibility: visible; animation: rise .38s cubic-bezier(.2, 1.4, .4, 1) both; }
+.opening .lid { animation: off .55s cubic-bezier(.3, .1, .4, 1) .42s both; }
+.opening .cover { opacity: 1; transition: none; animation: pour .5s ease-in .72s both; }
+@keyframes rise { from { transform: translateY(40px) scale(.4); } }
+@keyframes off { 25% { transform: translateY(6px); } to { transform: translate(62px, -150px) rotate(64deg); } }
+@keyframes pour { from { clip-path: circle(0 at 50% calc(100% - 170px)); } to { clip-path: circle(120vmax at 50% calc(100% - 170px)); } }
 @media (prefers-reduced-motion: reduce) { .open .word i { animation: none; opacity: 1; } .enter, .keep, .cover { transition: none; } }
 </style>
 </head>
@@ -47,8 +57,12 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 <canvas id="sky" aria-hidden="true"></canvas>
 <h1 aria-label="Happy Birthday" lang="en" dir="ltr"></h1>
 <button type="button" class="skip">דילוג</button>
-<button type="button" class="enter">לפתיחת המדריך</button>
+<button type="button" class="enter">לפתיחת המתנה</button>
 <label class="keep"><input type="checkbox" id="keep-off">אל תציג בפעם הבאה</label>
+<svg class="gift" viewBox="0 0 200 210" aria-hidden="true" stroke="#14292D" stroke-width="3" stroke-linejoin="round">
+<g><path fill="#24857F" d="M28 92H172V200H28z"/><path fill="#1C6F6B" d="M172 92V200H28z" stroke="none"/><path fill="#EE6A4E" d="M86 92h28v108H86z"/><path fill="#D05A43" d="M114 92v108H86z" stroke="none"/><path fill="none" d="M28 92H172V200H28z"/></g>
+<g class="lid"><path fill="#EE6A4E" d="M100 56 46 14 30 48 66 62z"/><path fill="#C9543D" d="M100 56 30 48 66 62z"/><path fill="#EE6A4E" d="M100 56 154 14 170 48 134 62z"/><path fill="#C9543D" d="M100 56 170 48 134 62z"/>
+<path fill="#2E9A92" d="M18 62H182V96H18z"/><path fill="#EE6A4E" d="M84 62h32v34H84z"/><path fill="#C9543D" d="M88 44h24v20H88z"/></g></svg>
 <div class="cover"></div>
 <script>
 {
@@ -198,10 +212,15 @@ function start() {
   if (!run) { run = 1; last = performance.now(); requestAnimationFrame(loop); }
 }
 let left = false;
-function leave() {
-  if (left) return; left = true; local.set(SEEN, "1"); body.classList.add("gone");
+function leave(how, ms) {
+  if (left) return; left = true; local.set(SEEN, "1"); body.classList.add(how);
   // the #guide tells the contents page not to send her back here, also where the browser keeps nothing
-  setTimeout(() => location.replace("index.html#guide"), still ? 0 : 450);
+  setTimeout(() => location.replace("index.html#guide"), still ? 0 : ms);
+}
+function open() {                                       // the present opens, a little over a second in all
+  if (left || still) return leave("gone", 0);
+  setTimeout(() => { flutter = 1; toss(W / 2, H - 190, 46, H * .8, 1.1); }, 520);
+  leave("opening", 1230);
 }
 
 // a tap on a balloon pops it into confetti, a tap on the crane makes it flutter
@@ -209,8 +228,8 @@ cv.addEventListener("pointerdown", (e) => {
   if (Math.hypot(e.clientX - at[0], e.clientY - at[1]) < at[2] * .33) { flutter = 1.6; toss(at[0], at[1], 14, 300); return; }
   for (let i = balloons.length - 1; i >= 0; i--) { const b = balloons[i], x = b.x + Math.sin(T * .9 + b.p) * b.r * .35; if (Math.hypot(e.clientX - x, e.clientY - b.y) < b.r * 1.25) { balloons.splice(i, 1); toss(x, b.y, 22, 420); return; } }
 });
-document.querySelector(".skip").addEventListener("click", leave);
-document.querySelector(".enter").addEventListener("click", leave);
+document.querySelector(".skip").addEventListener("click", () => leave("gone", 450));
+document.querySelector(".enter").addEventListener("click", open);
 const keep = document.getElementById("keep-off"); keep.checked = !!local.get(OFF);
 keep.addEventListener("change", () => local.set(OFF, keep.checked ? "1" : ""));
 addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });

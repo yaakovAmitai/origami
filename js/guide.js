@@ -85,6 +85,66 @@
     ends();
   }
 
+  // ---------------------------------------------------------- tips page: a fold as a moving picture
+  document.querySelectorAll(".film").forEach((film) => {
+    const { frames, said } = JSON.parse(film.dataset.film), last = frames.length - 1;
+    const pic = film.querySelector(".dia"), text = film.querySelector("figcaption"), reel = film.querySelector(".reel");
+    const button = reel.querySelector("button"), slider = reel.querySelector("input");
+    const NS = "http://www.w3.org/2000/svg", TIME = 4600;
+    const parts = frames[0].map(() => {
+      const g = document.createElementNS(NS, "g");
+      g.append(document.createElementNS(NS, "polygon"), document.createElementNS(NS, "polygon"));
+      return g;
+    });
+    pic.querySelectorAll(":scope > :not(title)").forEach((el) => el.remove());
+    pic.append(...parts);
+
+    function draw(t) {                               // between two frames every corner is part of the way
+      const i = Math.min(last - 1, Math.floor(t)), k = t - i, near = frames[k < .5 ? i : i + 1];
+      const from = new Map(frames[i].map((f) => [f[0], f[3]])), to = new Map(frames[i + 1].map((f) => [f[0], f[3]]));
+      near.forEach(([id, side, shade], z) => {
+        const g = parts[id], a = from.get(id), b = to.get(id);
+        const points = a.map((v, j) => (v + (b[j] - v) * k).toFixed(1)).join(" ");
+        g.firstChild.setAttribute("class", side);
+        g.lastChild.setAttribute("class", "shade");
+        g.lastChild.setAttribute("fill-opacity", shade);
+        g.childNodes.forEach((p) => p.setAttribute("points", points));
+        if (pic.children[pic.children.length - near.length + z] !== g) pic.append(...near.map((f) => parts[f[0]]));
+      });
+      const now = said.filter(([at]) => t >= at).pop()[1];
+      if (text.textContent !== now) text.textContent = now;
+      slider.setAttribute("aria-valuetext", now);
+    }
+
+    let run = 0;
+    function stop() {
+      cancelAnimationFrame(run); run = 0;
+      film.classList.remove("runs"); button.setAttribute("aria-label", "לראות את התנועה");
+    }
+    function play() {
+      let t = Number(slider.value), then = null;
+      if (t >= last - .01) t = 0;
+      film.classList.add("runs"); button.setAttribute("aria-label", "לעצור");
+      const step = (now) => {
+        t = Math.min(last, t + (then === null ? 0 : Math.min(100, now - then)) / TIME * last); then = now;
+        slider.value = t; draw(t);
+        if (t < last) run = requestAnimationFrame(step); else stop();
+      };
+      run = requestAnimationFrame(step);
+    }
+    button.addEventListener("click", () => (run ? stop() : play()));
+    slider.addEventListener("input", () => { stop(); draw(Number(slider.value)); });
+    reel.hidden = false;
+    draw(0);
+    // it runs once by itself when she gets there
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const watch = new IntersectionObserver((seen) => {
+      if (!seen.some((s) => s.isIntersecting)) return;
+      watch.disconnect(); setTimeout(() => { if (!run && Number(slider.value) === 0) play(); }, 900);
+    }, { threshold: .9 });
+    watch.observe(film);
+  });
+
   const body = document.body;
   if (!body.classList.contains("model")) return;
 
