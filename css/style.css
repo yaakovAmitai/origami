@@ -322,6 +322,7 @@ main#steps { display: grid; align-content: start; }
 :is(.parts, .words, .pair) .dia .mountain { stroke-dasharray: 9 4 .1 4; }
 :is(.parts, .words, .pair) .dia .ghost { stroke-width: 1; }
 :is(.parts, .words, .pair) .dia .arrowhead { stroke-width: 3; }
+:is(.parts, .words, .pair) .dia .arrowhead.big { stroke-width: 1.3; }
 :is(.parts, .words, .pair) .dia .hl { stroke-width: 4; }
 :is(.parts, .words) .dia .dot { r: 15px; stroke-width: 1.8; }
 .pair .dia .dot { r: 11px; stroke-width: 1.6; }
